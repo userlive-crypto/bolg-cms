@@ -1,0 +1,27 @@
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Java / Maven
+target/
+*.class
+
+# Frontend
+blog-web/node_modules/
+blog-web/dist/
+.vite/
+
+# Local config and secrets
+blog-server/src/main/resources/application-dev.yml
+*.env
+*.local
+
+# Build output
+out/

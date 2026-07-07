@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.CommentMapper">
+
+    <select id="findByArticleId" resultType="com.blog.vo.CommentVO">
+        SELECT cm.id, cm.article_id, cm.content, cm.parent_id, cm.user_id,
+               u.username, u.nickname, u.avatar, cm.created_at
+        FROM t_comment cm
+        LEFT JOIN t_user u ON cm.user_id = u.id
+        WHERE cm.article_id = #{articleId} AND cm.status = 1
+        ORDER BY cm.created_at ASC
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_comment(article_id, user_id, content, parent_id, status)
+        VALUES(#{articleId}, #{userId}, #{content}, #{parentId, jdbcType=BIGINT},
+               #{status, jdbcType=TINYINT})
+    </insert>
+
+</mapper>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.ArticleMapper">
+
+    <sql id="listColumns">
+        a.id, a.title, a.summary, a.cover, a.category_id,
+        c.name AS category_name, a.author_id,
+        COALESCE(u.nickname, u.username) AS author_name,
+        a.status, a.view_count, a.is_top, a.created_at
+    </sql>
+
+    <sql id="queryWhere">
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND a.title LIKE CONCAT('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.categoryId != null">
+                AND a.category_id = #{query.categoryId}
+            </if>
+            <if test="query.authorId != null">
+                AND a.author_id = #{query.authorId}
+            </if>
+            <if test="query.status != null and query.status != ''">
+                AND a.status = #{query.status}
+            </if>
+            <if test="query.tagId != null">
+                AND EXISTS (SELECT 1 FROM t_article_tag t WHERE t.article_id = a.id AND t.tag_id = #{query.tagId})
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="com.blog.vo.ArticleListVO">
+        SELECT <include refid="listColumns"/>
+        FROM t_article a
+        LEFT JOIN t_category c ON a.category_id = c.id
+        LEFT JOIN t_user u ON a.author_id = u.id
+        <include refid="queryWhere"/>
+        ORDER BY a.is_top DESC, a.created_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM t_article a
+        <include refid="queryWhere"/>
+    </select>
+
+    <select id="selectRandomPublished" resultType="com.blog.vo.ArticleListVO">
+        SELECT <include refid="listColumns"/>
+        FROM t_article a
+        LEFT JOIN t_category c ON a.category_id = c.id
+        LEFT JOIN t_user u ON a.author_id = u.id
+        WHERE a.status = 'PUBLISHED'
+        ORDER BY RAND()
+        LIMIT 1
+    </select>
+
+    <select id="selectDetail" resultType="com.blog.vo.ArticleVO">
+        SELECT a.id, a.title, a.content, a.content_html, a.summary, a.cover,
+               a.category_id, c.name AS category_name, a.author_id,
+               COALESCE(u.nickname, u.username) AS author_name,
+               a.status, a.view_count, a.is_top, a.created_at, a.updated_at
+        FROM t_article a
+        LEFT JOIN t_category c ON a.category_id = c.id
+        LEFT JOIN t_user u ON a.author_id = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.blog.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_article(title, content, content_html, summary, cover,
+                              category_id, author_id, status, view_count, is_top)
+        VALUES(#{title}, #{content}, #{contentHtml}, #{summary}, #{cover},
+               #{categoryId, jdbcType=BIGINT}, #{authorId, jdbcType=BIGINT},
+               #{status}, #{viewCount, jdbcType=INTEGER}, #{isTop, jdbcType=TINYINT})
+    </insert>
+
+    <update id="update" parameterType="com.blog.entity.Article">
+        UPDATE t_article
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="contentHtml != null">content_html = #{contentHtml},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="cover != null">cover = #{cover},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>
